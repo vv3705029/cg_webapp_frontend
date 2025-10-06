@@ -51,7 +51,7 @@ const Register = () => {
         className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md"
       >
         <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">
-          Register for the Datathon
+          Register
         </h2>
 
         {/* Name */}
@@ -165,7 +165,7 @@ const Register = () => {
           type="submit"
           className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors font-semibold"
         >
-          Register
+          Submit
         </button>
       </form>
     </div>
