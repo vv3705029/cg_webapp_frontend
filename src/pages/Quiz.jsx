@@ -1,11 +1,6 @@
-import React, { useState, useEffect, useContext, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Chart from "chart.js/auto";
 import { saveQuizResult } from "../api";
-import { AppContext } from "../context/AppContext";
-import Register from "./Register";
-import Login from "./Login";
-import { useNavigate } from "react-router-dom";
-
 // --- DATA STORE ---
 // All static data for the quiz, including the updated career database.
 const quizData = {
@@ -709,7 +704,6 @@ function Quiz() {
   const [validationError, setValidationError] = useState(false);
   const [consentChecked, setConsentChecked] = useState(false);
 
-  const { userData, setUserData } = useContext(AppContext);
   const [bigFiveScores, setBigFiveScores] = useState({
     O: 0,
     C: 0,
@@ -765,31 +759,32 @@ function Quiz() {
   };
 
   const handleSubmit = async () => {
-    if (validateCurrentAnswer()) {
-      // Step 1: Calculate results locally (this should set your scores in state)
-      calculateAndSetResults();
+  if (validateCurrentAnswer()) {
+    // Step 1: Calculate results locally (this should set your scores in state)
+    calculateAndSetResults();
 
-      try {
-        // Step 2: Prepare data to send
-        const data = { bigFiveScores, riasecScores };
-        console.log("📤 Sending quiz results:", data);
+    try {
+      // Step 2: Prepare data to send
+      const data = { bigFiveScores, riasecScores };
+      console.log("📤 Sending quiz results:", data);
 
-        // Step 3: Send to backend (POST /api/quiz)
-        const res = await saveQuizResult(data);
+      // Step 3: Send to backend (POST /api/quiz)
+      const res = await saveQuizResult(data);
 
-        if (res.status === 201) {
-          console.log("✅ Results saved to backend:", res.data);
-        } else {
-          console.warn("⚠️ Unexpected response:", res);
-        }
-      } catch (err) {
-        console.error("❌ Error saving results:", err);
+      if (res.status === 201) {
+        console.log("✅ Results saved to backend:", res.data);
+      } else {
+        console.warn("⚠️ Unexpected response:", res);
       }
-
-      // Step 4: Navigate to results screen
-      setScreen("results");
+    } catch (err) {
+      console.error("❌ Error saving results:", err);
     }
-  };
+
+    // Step 4: Navigate to results screen
+    setScreen("results");
+  }
+};
+
 
   const calculateAndSetResults = () => {
     quizData.questions
@@ -1372,37 +1367,23 @@ function Quiz() {
   return (
     <>
       <style>{`
-      body { font-family: 'Inter', sans-serif; background-color: #f4f5f7; }
-      .chart-container { position: relative; width: 100%; max-width: 450px; margin-left: auto; margin-right: auto; height: 300px; max-height: 400px; }
-      @media (min-width: 640px) { .chart-container { height: 350px; } }
-      @keyframes fade-in { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
-      .animate-fade-in { animation: fade-in 0.5s ease-out forwards; }
-    `}</style>
-
+                body { font-family: 'Inter', sans-serif; background-color: #f4f5f7; }
+                .chart-container { position: relative; width: 100%; max-width: 450px; margin-left: auto; margin-right: auto; height: 300px; max-height: 400px; }
+                @media (min-width: 640px) { .chart-container { height: 350px; } }
+                @keyframes fade-in { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+                .animate-fade-in { animation: fade-in 0.5s ease-out forwards; }
+            `}</style>
       <div className="antialiased container mx-auto p-4 sm:p-6 lg:p-8 max-w-5xl">
         <header className="text-center mb-8">
           <h1 className="text-4xl font-bold text-gray-800">
             Career Guidance Assessment
           </h1>
           <p className="text-lg text-gray-600 mt-2">For Engineering Students</p>
-          <p className="text-red-800">Please register before starting quiz</p>
         </header>
 
-        {userData? (
-          <>
-            {screen === "welcome" && renderWelcomeScreen()}
-            {screen === "quiz" && renderQuizScreen()}
-            {screen === "results" && renderResultsScreen()}
-          </>
-        ) : (
-          // If no userData → show Register page
-          <Register
-            onSuccess={(user) => {
-              setUserData({ ...user}); // mark logged in
-              setScreen("welcome"); // go to Welcome screen
-            }}
-          />
-        )}
+        {screen === "welcome" && renderWelcomeScreen()}
+        {screen === "quiz" && renderQuizScreen()}
+        {screen === "results" && renderResultsScreen()}
       </div>
     </>
   );
